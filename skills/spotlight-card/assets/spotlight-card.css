@@ -1,0 +1,88 @@
+:root {
+  /* Glastönung der Kartenfläche; auf hellem Grund z. B. transparent setzen */
+  --glass: rgba(186, 214, 247, 0.03);
+}
+
+/* --- Spotlight-Karte -------------------------------------------------- */
+/* Lichtfleck folgt dem Zeiger: Fläche, leuchtender Rand (::before farbig,
+   ::after weiß) und ein unscharfer Hof außen. Koordinaten kommen relativ zur
+   Karte aus spotlight-card.tsx. Weit weg vom Zeiger ist nichts zu sehen. */
+
+.glow-card {
+  --border-size: 2px;
+  --spotlight-size: 200px;
+  --hue: calc(var(--base) + (var(--xp, 0) * var(--spread, 0)));
+  --spot-x: calc(var(--x, -1000) * 1px);
+  --spot-y: calc(var(--y, -1000) * 1px);
+  position: relative;
+  background-image: radial-gradient(
+      var(--spotlight-size) var(--spotlight-size) at var(--spot-x) var(--spot-y),
+      hsl(var(--hue) 100% 70% / 0.1),
+      transparent
+    ),
+    linear-gradient(var(--glass), var(--glass));
+}
+
+.glow-card::before,
+.glow-card::after,
+.glow-card__halo::before {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--border-size);
+  border-radius: inherit;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  /* Nur der Rand bleibt stehen: die Inhaltsfläche wird aus der Gesamtfläche
+     ausgeschlossen. Der Rand entsteht über padding, nicht über border; mit
+     border bleibt die Maske in Chromium leer (gemessen). */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Der Rand misst von seiner eigenen Kante; die Zeigerposition gilt ab der
+   Kartenkante, die Ränder liegen deckungsgleich darauf. */
+.glow-card::before {
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.75) calc(var(--spotlight-size) * 0.75) at
+      var(--spot-x) var(--spot-y),
+    hsl(var(--hue) 100% 50% / 1),
+    transparent 100%
+  );
+  filter: brightness(2);
+}
+
+.glow-card::after {
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.5) calc(var(--spotlight-size) * 0.5) at
+      var(--spot-x) var(--spot-y),
+    hsl(0 100% 100% / 1),
+    transparent 100%
+  );
+}
+
+/* Hof außen: derselbe Rand, breit und unscharf. */
+.glow-card__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: blur(20px);
+}
+
+.glow-card__halo::before {
+  inset: -10px;
+  padding: 10px;
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.75) calc(var(--spotlight-size) * 0.75) at
+      calc(var(--spot-x) + 10px) calc(var(--spot-y) + 10px),
+    hsl(var(--hue) 100% 50% / 1),
+    transparent 100%
+  );
+}
+
+.glow-card > :not(.glow-card__halo) {
+  position: relative;
+}
