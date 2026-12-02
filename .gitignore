@@ -3,6 +3,4 @@ models/
 __pycache__/
 .env
 .ready
-skills/gta6-clipper/bin/
-skills/gta6-clipper/config.json
 .DS_Store
